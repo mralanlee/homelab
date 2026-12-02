@@ -52,6 +52,11 @@ Objects are matched by name (dashboards by title).
   `charts/otel-collector`): function `opnsense_geo` adds country, city,
   coordinates and network owner for `src_ip`; pipeline `opnsense-geo` runs it at
   ingest; dashboard `Firewall: OPNsense`
+- Also there: dashboard `Network: Traffic`, bandwidth per LAN host from OPNsense
+  NetFlow (stream `netflow`)
+- In a dashboard file, a table panel shows only the columns listed in its `x`
+  and `y` fields, and a map panel needs `layer_type` in its query config. A
+  query that returns rows is not enough
 
 ## Deploy
 

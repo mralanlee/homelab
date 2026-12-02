@@ -46,11 +46,15 @@ syslog fields (`hostname`, `appname`, `message`, …) and gets `iface`, `action`
 
 ## OPNsense NetFlow
 
-OPNsense (Reporting → NetFlow) sends NetFlow v9 over UDP to `10.22.6.12:2055`,
+OPNsense (Reporting → NetFlow) sends NetFlow v5 over UDP to `10.22.6.12:2055`,
 the same Service. One record per flow in stream `netflow`: `source_address`,
 `destination_address`, ports, `network_transport`, `flow_io_bytes`,
-`flow_io_packets`, … Listen on LAN, with WAN as the WAN interface, so each
+`flow_io_packets`, … Listen on LAN only, with no WAN interface set, so each
 flow is counted once and LAN hosts keep their own address.
+
+Version must be v5, not v9: with OPNsense's v9 every flow arrived with 0 bytes
+and 0 packets (seen on 1,907 flows). The cost is that v5 carries IPv4 only.
+The receiver's config in `values.yaml` takes both versions.
 
 ## Exclusions
 
