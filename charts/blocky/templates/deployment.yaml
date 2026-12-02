@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blocky
+  labels:
+    app: blocky
+spec:
+  replicas: {{ .Values.blocky.replicas }}
+  strategy:
+    rollingUpdate:
+      # Never take both replicas down for a config change.
+      maxUnavailable: 1
+      maxSurge: 0
+  selector:
+    matchLabels:
+      app: blocky
+  template:
+    metadata:
+      labels:
+        app: blocky
+      annotations:
+        # Blocky reads its config at start only.
+        checksum/config: {{ toYaml .Values.blocky.config | sha256sum }}
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: blocky
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+      containers:
+        - name: blocky
+          image: "{{ .Values.blocky.image.repository }}:{{ .Values.blocky.image.tag }}"
+          args:
+            - --config
+            - /app/config.yml
+          ports:
+            - name: dns-udp
+              containerPort: {{ .Values.blocky.config.ports.dns }}
+              protocol: UDP
+            - name: dns-tcp
+              containerPort: {{ .Values.blocky.config.ports.dns }}
+              protocol: TCP
+            - name: http
+              containerPort: {{ .Values.blocky.config.ports.http }}
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /app/config.yml
+              subPath: config.yml
+              readOnly: true
+          livenessProbe:
+            tcpSocket:
+              port: dns-tcp
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: dns-tcp
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.blocky.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: blocky-config

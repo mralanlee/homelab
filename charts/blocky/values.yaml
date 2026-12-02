@@ -1,0 +1,65 @@
+blocky:
+  image:
+    repository: ghcr.io/0xerr0r/blocky
+    tag: v0.37.0
+  # Stateless: every replica is the same config. Two, on different nodes.
+  replicas: 2
+  # Cilium LB IPAM address that LAN clients get as DNS server.
+  loadBalancerIP: 10.22.6.54
+
+  # Rendered as Blocky's config.yml (https://0xerr0r.github.io/blocky/).
+  config:
+    upstreams:
+      groups:
+        default:
+          # Unbound on OPNsense. It stays the one resolver everything depends
+          # on, and already knows the internal zone k8s.shimmerlabs.xyz.
+          - 10.22.0.1
+    blocking:
+      denylists:
+        ads:
+          - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.txt
+      # Wrongly blocked names go here.
+      allowlists:
+        ads:
+          - |
+            # one domain per line
+      clientGroupsBlock:
+        default:
+          - ads
+      blockType: zeroIp
+      loading:
+        refreshPeriod: 24h
+        # Answer queries at once and load the lists in the background: a list
+        # host that is down must not stop DNS.
+        strategy: fast
+    caching:
+      minTime: 5m
+      prefetching: true
+    # Names for client addresses in the query log, from Unbound's reverse zone.
+    clientLookup:
+      upstream: 10.22.0.1
+    # Answers with private addresses are normal here (k8s.shimmerlabs.xyz).
+    rebindingProtection:
+      enable: false
+    prometheus:
+      enable: true
+      path: /metrics
+    # One line per query on stdout. The otel-collector agent tails pod logs, so
+    # the query log lands in OpenObserve (stream k8s) without anything extra.
+    queryLog:
+      type: console
+    log:
+      level: info
+      format: json
+    ports:
+      # Not 53 in the container: the image runs as non-root. The Service maps 53.
+      dns: 1053
+      http: 4000
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 96Mi
+    limits:
+      memory: 256Mi

@@ -54,6 +54,12 @@ apps:
     namespace: bind9
     path: charts/bind9
 
+  # DNS blocker for LAN clients. Core: once DHCP hands out its address, the
+  # house resolves through it.
+  - name: blocky
+    namespace: blocky
+    path: charts/blocky
+
   - name: external-dns
     namespace: external-dns-internal
     path: charts/external-dns
