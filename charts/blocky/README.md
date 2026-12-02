@@ -27,10 +27,15 @@ same config, rendered from this chart's `values.yaml`:
 
 ```sh
 # new container (Debian, unprivileged, 1 core, 256 MB, 2 GB, starts on boot)
-scripts/blocky-lxc.sh create root@NODE CTID 10.22.0.54/16 10.22.0.1 local-lvm
+scripts/blocky-lxc.sh create root@NODE CTID 10.22.1.54/16 10.22.0.1 local-lvm
 # after a config or version change in this chart
-scripts/blocky-lxc.sh update root@NODE CTID 10.22.0.54/16
+scripts/blocky-lxc.sh update root@NODE CTID 10.22.1.54/16
 ```
+
+The running instance is container 119 on `singed` (`root@10.22.1.4`), address
+`10.22.1.54`. Keep the address outside the DHCP pool (`10.22.0.10` to
+`10.22.0.245`). Use the node's address for SSH: the `*.pve.int` names point at
+the Caddy proxy, not at the node.
 
 It ends with a check from your machine: the address must resolve
 `example.com` and answer `0.0.0.0` for a blocked name. Nothing in the container
