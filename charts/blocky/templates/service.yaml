@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: blocky
+  annotations:
+    io.cilium/lb-ipam-ips: {{ .Values.blocky.loadBalancerIP | quote }}
+spec:
+  type: LoadBalancer
+  # Keep the client's address: the query log and per-client rules need it.
+  externalTrafficPolicy: Local
+  selector:
+    app: blocky
+  ports:
+    - name: dns-udp
+      port: 53
+      protocol: UDP
+      targetPort: dns-udp
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
+      targetPort: dns-tcp
+---
+# Metrics and Blocky's HTTP API (pause blocking, refresh lists). In-cluster
+# only: the API has no login.
+apiVersion: v1
+kind: Service
+metadata:
+  name: blocky-http
+  labels:
+    app: blocky
+spec:
+  selector:
+    app: blocky
+  ports:
+    - name: http
+      port: 4000
+      targetPort: http
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: blocky
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: blocky
+  endpoints:
+    - port: http
+      path: /metrics
