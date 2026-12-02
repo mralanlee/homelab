@@ -54,6 +54,9 @@ Objects are matched by name (dashboards by title).
   ingest; dashboard `Firewall: OPNsense`
 - Also there: dashboard `Network: Traffic`, bandwidth per LAN host from OPNsense
   NetFlow (stream `netflow`)
+- Also there: dashboard `DNS: Blocky`, queries and blocks per device from the
+  Blocky query log (pod logs in stream `k8s`, JSON fields read with `spath`).
+  Kubernetes instance only: the LXC instance does not ship its log
 - In a dashboard file, a table panel shows only the columns listed in its `x`
   and `y` fields, and a map panel needs `layer_type` in its query config. A
   query that returns rows is not enough
