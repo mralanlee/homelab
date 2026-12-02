@@ -67,7 +67,3 @@ ingress:
   gatewayName: homelab
   gatewayNamespace: gateway
   gatewaySectionName: https
-
-syslog:
-  # Cilium LB IPAM address that OPNsense sends its firewall log to (UDP 5514).
-  loadBalancerIP: 10.22.6.12

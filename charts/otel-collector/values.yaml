@@ -121,8 +121,10 @@ otel-cluster:
   mode: deployment
   replicaCount: 1
 
+  # contrib, not the k8s distribution the agent runs: that one has no syslog
+  # receiver.
   image:
-    repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+    repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib
 
   presets:
     clusterMetrics:
@@ -135,8 +137,14 @@ otel-cluster:
     - secretRef:
         name: otel-collector-openobserve
 
-  # Nothing listens: it only watches the API server and pushes out.
+  # The only listener: syslog from the OPNsense firewall, which is outside the
+  # cluster. Everything else watches the API server and pushes out.
   ports:
+    syslog:
+      enabled: true
+      containerPort: 5514
+      servicePort: 5514
+      protocol: UDP
     otlp:
       enabled: false
     otlp-http:
@@ -150,13 +158,35 @@ otel-cluster:
     zipkin:
       enabled: false
   service:
-    enabled: false
+    enabled: true
+    type: LoadBalancer
+    annotations:
+      # OPNsense: System > Settings > Logging > Remote sends to this address.
+      io.cilium/lb-ipam-ips: "10.22.6.12"
 
   # alternateConfig for the same reason as the agent: drop upstream defaults.
   alternateConfig:
     extensions:
       health_check:
         endpoint: ${env:MY_POD_IP}:13133
+    receivers:
+      # OPNsense firewall log (application "filter (filterlog)", RFC5424, UDP).
+      # The syslog fields land in attributes; the two parsers then split the
+      # filterlog CSV in `message`, whose columns differ for IPv4 and IPv6.
+      # Ports are empty for protocols without them (ICMP, …).
+      syslog/opnsense:
+        udp:
+          listen_address: 0.0.0.0:5514
+        protocol: rfc5424
+        operators:
+          - type: regex_parser
+            if: 'attributes.appname == "filterlog" and attributes.message matches "^(?:[^,]*,){8}4,"'
+            parse_from: attributes.message
+            regex: '^(?:[^,]*,){4}(?P<iface>[^,]*),(?P<reason>[^,]*),(?P<action>[^,]*),(?P<dir>[^,]*),(?P<ip_version>4),(?:[^,]*,){7}(?P<proto>[^,]*),[^,]*,(?P<src_ip>[^,]*),(?P<dst_ip>[^,]*)(?:,(?P<src_port>\d+),(?P<dst_port>\d+))?'
+          - type: regex_parser
+            if: 'attributes.appname == "filterlog" and attributes.message matches "^(?:[^,]*,){8}6,"'
+            parse_from: attributes.message
+            regex: '^(?:[^,]*,){4}(?P<iface>[^,]*),(?P<reason>[^,]*),(?P<action>[^,]*),(?P<dir>[^,]*),(?P<ip_version>6),(?:[^,]*,){3}(?P<proto>[^,]*),[^,]*,[^,]*,(?P<src_ip>[^,]*),(?P<dst_ip>[^,]*)(?:,(?P<src_port>\d+),(?P<dst_port>\d+))?'
     processors:
       memory_limiter:
         check_interval: 5s
@@ -173,6 +203,11 @@ otel-cluster:
         headers:
           Authorization: ${env:OPENOBSERVE_AUTH}
           stream-name: k8s_events
+      otlp_http/openobserve-opnsense:
+        endpoint: http://openobserve.openobserve:5080/api/default
+        headers:
+          Authorization: ${env:OPENOBSERVE_AUTH}
+          stream-name: opnsense
     service:
       extensions:
         - health_check
@@ -190,6 +225,14 @@ otel-cluster:
             - batch
           exporters:
             - otlp_http/openobserve-events
+        logs/opnsense:
+          receivers:
+            - syslog/opnsense
+          processors:
+            - memory_limiter
+            - batch
+          exporters:
+            - otlp_http/openobserve-opnsense
 
   resources:
     requests:

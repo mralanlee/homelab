@@ -10,10 +10,13 @@ shipping to OpenObserve (`charts/openobserve`), org `default`:
 - **cluster** (`otel-cluster` alias, one-replica Deployment): `k8s_cluster` metrics
   (deployment/pod/node state, restarts, quotas) and Kubernetes events → stream
   `k8s_events`. One replica because these watch the API server; per node they would
-  duplicate
+  duplicate. Also the syslog receiver for the OPNsense firewall log → stream
+  `opnsense` (see below). Runs the `contrib` image: the `k8s` one has no syslog
+  receiver
 
 - Logs, metrics and events; no traces. No OTLP/Jaeger/Zipkin listeners and no hostPorts: applications that
-  speak OTLP push straight to OpenObserve, as its README says
+  speak OTLP push straight to OpenObserve, as its README says. The one listener is syslog on the
+  cluster collector
 - Each record carries `k8s.namespace.name`, `k8s.pod.name`, `k8s.container.name`,
   `k8s.job.name`, … (the `k8s_attributes` processor)
 - Read offsets are kept on the node (`/var/lib/otelcol`), so a restarted agent
@@ -31,6 +34,15 @@ Pods that cannot push telemetry themselves still need their logs kept. The case
 that prompted it: lace worker Jobs are deleted 5 minutes after they finish and
 have no route to OpenObserve, so their container log was lost. Lace redacts
 secret values from that log at the source (mralanlee/lace `harness/shared/redact.mjs`).
+
+## OPNsense firewall log
+
+OPNsense (System → Settings → Logging → Remote) sends application
+`filter (filterlog)` as RFC5424 over UDP to `10.22.6.12:5514`, the LoadBalancer
+Service `otel-collector-cluster`. Each record in stream `opnsense` keeps the
+syslog fields (`hostname`, `appname`, `message`, …) and gets `iface`, `action`,
+`dir`, `reason`, `ip_version`, `proto`, `src_ip`, `dst_ip`, `src_port` and
+`dst_port` from the filterlog CSV. No byte counts: that needs NetFlow.
 
 ## Exclusions
 
