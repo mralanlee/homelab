@@ -1,0 +1,7 @@
+{
+  "function": "if exists(.src_ip) {\n  geo, err = get_enrichment_table_record(\"maxmind_city\", {\"ip\": .src_ip})\n  if err == null {\n    .src_country = geo.country_name\n    .src_city = geo.city_name\n    .src_lat = geo.latitude\n    .src_lon = geo.longitude\n  }\n  asn, err2 = get_enrichment_table_record(\"maxmind_asn\", {\"ip\": .src_ip})\n  if err2 == null {\n    .src_asn_org = asn.autonomous_system_organization\n  }\n} \n .",
+  "name": "opnsense_geo",
+  "params": "row",
+  "numArgs": 1,
+  "transType": 0
+}

@@ -1,0 +1,471 @@
+{
+  "version": 8,
+  "dashboardId": "",
+  "title": "Firewall: OPNsense",
+  "role": "",
+  "owner": "",
+  "description": "OPNsense firewall log (filterlog) from stream opnsense: where blocked inbound traffic comes from, top sources and ports, and what is let in. WAN is igb0. Counts are logged events, not bytes.\n\nManaged by GitOps: homelab charts/openobserve/files/provision. Edits here are overwritten.",
+  "tabs": [
+    {
+      "tabId": "default",
+      "name": "Default",
+      "panels": [
+        {
+          "id": "Panel_1",
+          "type": "geomap",
+          "title": "Where blocked inbound traffic comes from",
+          "description": "Blocked connections arriving on WAN (igb0), by source location. Private addresses have no location.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": {
+              "type": "osm"
+            },
+            "map_view": {
+              "zoom": 1,
+              "lat": 20,
+              "lng": 0
+            },
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT src_lat AS latitude, src_lon AS longitude, count(*) AS weight FROM \"opnsense\" WHERE iface = 'igb0' AND dir = 'in' AND action = 'block' AND src_lat IS NOT NULL GROUP BY src_lat, src_lon",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "opnsense",
+                "stream_type": "logs",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                },
+                "latitude": {
+                  "label": "latitude",
+                  "alias": "latitude",
+                  "column": "latitude",
+                  "color": null,
+                  "isDerived": false
+                },
+                "longitude": {
+                  "label": "longitude",
+                  "alias": "longitude",
+                  "column": "longitude",
+                  "color": null,
+                  "isDerived": false
+                },
+                "weight": {
+                  "label": "weight",
+                  "alias": "weight",
+                  "column": "weight",
+                  "color": null,
+                  "isDerived": false
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 120,
+            "h": 24,
+            "i": 1
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_2",
+          "type": "table",
+          "title": "Top source countries",
+          "description": "Blocked inbound on WAN.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT src_country AS country, count(*) AS hits FROM \"opnsense\" WHERE iface = 'igb0' AND dir = 'in' AND action = 'block' AND src_country IS NOT NULL GROUP BY src_country ORDER BY hits DESC LIMIT 20",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "opnsense",
+                "stream_type": "logs",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 120,
+            "y": 0,
+            "w": 72,
+            "h": 24,
+            "i": 2
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_3",
+          "type": "stacked",
+          "title": "Firewall events over time",
+          "description": "Logged firewall events by action. Only rules with logging on are counted.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp) AS time, action, count(*) AS events FROM \"opnsense\" GROUP BY time, action ORDER BY time",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "opnsense",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "time",
+                    "alias": "time",
+                    "column": "time",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "events",
+                    "alias": "events",
+                    "column": "events",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "action",
+                    "alias": "action",
+                    "column": "action",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 24,
+            "w": 192,
+            "h": 16,
+            "i": 3
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_4",
+          "type": "table",
+          "title": "Top blocked sources",
+          "description": "Blocked inbound on WAN, by source address and network owner.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT src_ip, src_asn_org AS network, src_country AS country, count(*) AS hits, max(_timestamp) AS last_seen FROM \"opnsense\" WHERE iface = 'igb0' AND dir = 'in' AND action = 'block' GROUP BY src_ip, src_asn_org, src_country ORDER BY hits DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "opnsense",
+                "stream_type": "logs",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 40,
+            "w": 112,
+            "h": 20,
+            "i": 4
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_5",
+          "type": "table",
+          "title": "Most probed ports",
+          "description": "Destination ports of blocked inbound traffic on WAN.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT dst_port, proto, count(*) AS hits FROM \"opnsense\" WHERE iface = 'igb0' AND dir = 'in' AND action = 'block' GROUP BY dst_port, proto ORDER BY hits DESC LIMIT 30",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "opnsense",
+                "stream_type": "logs",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 112,
+            "y": 40,
+            "w": 80,
+            "h": 20,
+            "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_6",
+          "type": "table",
+          "title": "Inbound allowed on WAN",
+          "description": "Connections from outside that a rule let in (pass or port forward).",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT src_ip, src_country AS country, dst_ip, dst_port, proto, action, count(*) AS hits FROM \"opnsense\" WHERE iface = 'igb0' AND dir = 'in' AND action != 'block' GROUP BY src_ip, src_country, dst_ip, dst_port, proto, action ORDER BY hits DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "opnsense",
+                "stream_type": "logs",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 60,
+            "w": 192,
+            "h": 18,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "list": [],
+    "showDynamicFilters": true
+  },
+  "defaultDatetimeDuration": {
+    "type": "relative",
+    "relativeTimePeriod": "24h"
+  }
+}

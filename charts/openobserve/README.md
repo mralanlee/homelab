@@ -37,6 +37,22 @@ Auth is basic auth as the ingest user `ingest@shimmerlabs.xyz` (1Password item
 `POST /api/default/users` with role `admin`: the open-source build rejects every
 lower role ("Custom roles not allowed").
 
+## Functions, pipelines and dashboards in git
+
+`files/provision/` holds them as JSON, named `function-*`, `pipeline-*` and
+`dashboard-*`. After each ArgoCD sync the PostSync Job `openobserve-provision`
+runs `provision.py`, which creates or updates each one through the API as root.
+Objects are matched by name (dashboards by title).
+
+- Change them in git, not in the UI: the next sync overwrites UI edits
+- To add one: build it in the UI, export its JSON into `files/provision/`, and
+  delete the server-set ids (`pipeline_id`, `version`, `dashboardId`)
+- Removing a file does not delete the object in OpenObserve
+- Now there: the OPNsense firewall log (stream `opnsense`, fed by
+  `charts/otel-collector`): function `opnsense_geo` adds country, city,
+  coordinates and network owner for `src_ip`; pipeline `opnsense-geo` runs it at
+  ingest; dashboard `Firewall: OPNsense`
+
 ## Deploy
 
 Synced by ArgoCD (app-of-apps, namespace `openobserve`, wave 10). Push to `main` deploys.

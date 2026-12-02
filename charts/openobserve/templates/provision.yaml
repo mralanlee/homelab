@@ -1,0 +1,67 @@
+# Functions, pipelines and dashboards kept in git (files/provision). OpenObserve
+# has no CRDs for them, so a Job pushes them to its API after each sync.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openobserve-provision
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: openobserve
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  {{- (.Files.Glob "files/provision/*").AsConfig | nindent 2 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openobserve-provision
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: openobserve
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    # After the StatefulSet is healthy; the old Job is replaced at each sync.
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: provision
+          image: python:3.13-alpine
+          command: ["python", "/provision/provision.py"]
+          env:
+            - name: OO_URL
+              value: http://openobserve:5080
+            - name: OO_ORG
+              value: default
+            # Root login: the same Secret OpenObserve itself starts with.
+            - name: OO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ index .Values "openobserve-standalone" "auth" "existingRootUserSecret" "name" }}
+                  key: {{ index .Values "openobserve-standalone" "auth" "existingRootUserSecret" "emailKey" }}
+            - name: OO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ index .Values "openobserve-standalone" "auth" "existingRootUserSecret" "name" }}
+                  key: {{ index .Values "openobserve-standalone" "auth" "existingRootUserSecret" "passwordKey" }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: provision
+              mountPath: /provision
+      volumes:
+        - name: provision
+          configMap:
+            name: openobserve-provision

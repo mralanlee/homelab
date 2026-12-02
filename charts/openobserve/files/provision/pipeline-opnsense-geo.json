@@ -1,0 +1,72 @@
+{
+  "enabled": true,
+  "org": "default",
+  "name": "opnsense-geo",
+  "description": "",
+  "source": {
+    "source_type": "realtime",
+    "org_id": "default",
+    "stream_name": "opnsense",
+    "stream_type": "logs"
+  },
+  "nodes": [
+    {
+      "id": "1069b6b1-baaf-4bc7-aeda-f3a06910e344",
+      "data": {
+        "node_type": "stream",
+        "org_id": "default",
+        "stream_name": "opnsense",
+        "stream_type": "logs"
+      },
+      "position": {
+        "x": 331.60162,
+        "y": 138.80186
+      },
+      "io_type": "input",
+      "is_disabled": false
+    },
+    {
+      "id": "fd2f5f23-4118-404b-9107-44363026431c",
+      "data": {
+        "node_type": "function",
+        "name": "opnsense_geo",
+        "after_flatten": true,
+        "num_args": 0,
+        "raw_fn": null
+      },
+      "position": {
+        "x": 305.44116,
+        "y": 310.8298
+      },
+      "io_type": "default",
+      "is_disabled": false
+    },
+    {
+      "id": "754413d2-b8fe-44ca-baae-526f84cd785c",
+      "data": {
+        "node_type": "stream",
+        "org_id": "default",
+        "stream_name": "opnsense",
+        "stream_type": "logs"
+      },
+      "position": {
+        "x": 321.27124,
+        "y": 503.46436
+      },
+      "io_type": "output",
+      "is_disabled": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1069b6b1-baaf-4bc7-aeda-f3a06910e344-fd2f5f23-4118-404b-9107-44363026431c",
+      "source": "1069b6b1-baaf-4bc7-aeda-f3a06910e344",
+      "target": "fd2f5f23-4118-404b-9107-44363026431c"
+    },
+    {
+      "id": "efd2f5f23-4118-404b-9107-44363026431c-754413d2-b8fe-44ca-baae-526f84cd785c",
+      "source": "fd2f5f23-4118-404b-9107-44363026431c",
+      "target": "754413d2-b8fe-44ca-baae-526f84cd785c"
+    }
+  ]
+}
