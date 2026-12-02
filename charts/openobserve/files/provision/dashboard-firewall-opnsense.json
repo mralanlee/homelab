@@ -154,8 +154,24 @@
               "fields": {
                 "stream": "opnsense",
                 "stream_type": "logs",
-                "x": [],
-                "y": [],
+                "x": [
+                  {
+                    "label": "country",
+                    "alias": "country",
+                    "column": "country",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "hits",
+                    "alias": "hits",
+                    "column": "hits",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
                 "z": [],
                 "breakdown": [],
                 "filter": {
@@ -310,8 +326,45 @@
               "fields": {
                 "stream": "opnsense",
                 "stream_type": "logs",
-                "x": [],
-                "y": [],
+                "x": [
+                  {
+                    "label": "src_ip",
+                    "alias": "src_ip",
+                    "column": "src_ip",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "network",
+                    "alias": "network",
+                    "column": "network",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "country",
+                    "alias": "country",
+                    "column": "country",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "hits",
+                    "alias": "hits",
+                    "column": "hits",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "last_seen",
+                    "alias": "last_seen",
+                    "column": "last_seen",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
                 "z": [],
                 "breakdown": [],
                 "filter": {
@@ -376,8 +429,31 @@
               "fields": {
                 "stream": "opnsense",
                 "stream_type": "logs",
-                "x": [],
-                "y": [],
+                "x": [
+                  {
+                    "label": "dst_port",
+                    "alias": "dst_port",
+                    "column": "dst_port",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "proto",
+                    "alias": "proto",
+                    "column": "proto",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "hits",
+                    "alias": "hits",
+                    "column": "hits",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
                 "z": [],
                 "breakdown": [],
                 "filter": {
@@ -442,8 +518,59 @@
               "fields": {
                 "stream": "opnsense",
                 "stream_type": "logs",
-                "x": [],
-                "y": [],
+                "x": [
+                  {
+                    "label": "src_ip",
+                    "alias": "src_ip",
+                    "column": "src_ip",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "country",
+                    "alias": "country",
+                    "column": "country",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "dst_ip",
+                    "alias": "dst_ip",
+                    "column": "dst_ip",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "dst_port",
+                    "alias": "dst_port",
+                    "column": "dst_port",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "proto",
+                    "alias": "proto",
+                    "column": "proto",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "action",
+                    "alias": "action",
+                    "column": "action",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "hits",
+                    "alias": "hits",
+                    "column": "hits",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
                 "z": [],
                 "breakdown": [],
                 "filter": {
