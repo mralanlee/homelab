@@ -87,7 +87,7 @@ ssh "$HOST" "$(declare -f remote); remote '$MODE' '$CTID' '$IP' '$GW' '$STORAGE'
 addr=${IP%/*}
 [ -n "$(dig +short +time=3 +tries=2 "@$addr" example.com)" ] || { echo "FAIL: $addr does not resolve example.com" >&2; exit 1; }
 for _ in $(seq 1 20); do
-  [ "$(dig +short +time=3 "@$addr" doubleclick.net | head -1)" = 0.0.0.0 ] && { echo "OK: blocky $VERSION on $addr resolves and blocks"; exit 0; }
+  [ "$(dig +short +time=3 "@$addr" googlesyndication.com | head -1)" = 0.0.0.0 ] && { echo "OK: blocky $VERSION on $addr resolves and blocks"; exit 0; }
   sleep 3
 done
-echo "FAIL: $addr resolves but does not block doubleclick.net" >&2; exit 1
+echo "FAIL: $addr resolves but does not block googlesyndication.com" >&2; exit 1
