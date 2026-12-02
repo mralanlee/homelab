@@ -19,6 +19,28 @@ LAN client → Blocky (10.22.6.54) → Unbound on OPNsense (10.22.0.1) → inter
 - The client address is kept (`externalTrafficPolicy: Local`), so the query log
   shows which device asked
 
+## Second instance outside Kubernetes
+
+DNS for the house must not depend on the cluster alone. `scripts/blocky-lxc.sh`
+makes a small LXC on a Proxmox node that runs the same Blocky version with the
+same config, rendered from this chart's `values.yaml`:
+
+```sh
+# new container (Debian, unprivileged, 1 core, 256 MB, 2 GB, starts on boot)
+scripts/blocky-lxc.sh create root@NODE CTID 10.22.0.54/16 10.22.0.1 local-lvm
+# after a config or version change in this chart
+scripts/blocky-lxc.sh update root@NODE CTID 10.22.0.54/16
+```
+
+It ends with a check from your machine: the address must resolve
+`example.com` and answer `0.0.0.0` for a blocked name. Nothing in the container
+is worth saving: if it breaks, `pct destroy CTID` and create again.
+
+Pick an address outside the Cilium pool (`10.22.6.10` to `10.22.8.254`) and the
+DHCP range, a node that does not carry the whole cluster, and local storage.
+DHCP then hands out both addresses, `10.22.6.54` and the LXC's. Its query log
+stays in the container (`journalctl -u blocky`).
+
 ## Who should use it
 
 Phones, laptops, TVs: through DHCP on OPNsense. **Not** the servers: Proxmox,
