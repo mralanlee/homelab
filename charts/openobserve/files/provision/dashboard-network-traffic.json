@@ -1,0 +1,671 @@
+{
+  "version": 8,
+  "dashboardId": "",
+  "title": "Network: Traffic",
+  "role": "",
+  "owner": "",
+  "description": "Who uses the bandwidth: NetFlow v5 from OPNsense, captured on LAN, stream netflow. LAN is 10.0.0.0/8; everything else counts as outside. IPv4 only: NetFlow v5 does not carry IPv6.\n\nManaged by GitOps: homelab charts/openobserve/files/provision. Edits here are overwritten.",
+  "tabs": [
+    {
+      "tabId": "default",
+      "name": "Default",
+      "panels": [
+        {
+          "id": "Panel_1",
+          "type": "stacked",
+          "title": "Download by LAN host",
+          "description": "Bytes from outside to each LAN address, over time.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "bytes",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp) AS time, destination_address AS host, sum(flow_io_bytes) AS bytes FROM \"netflow\" WHERE flow_type = 'netflow_v5' AND destination_address LIKE '10.%' AND source_address NOT LIKE '10.%' GROUP BY time, host ORDER BY time",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "time",
+                    "alias": "time",
+                    "column": "time",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "bytes",
+                    "alias": "bytes",
+                    "column": "bytes",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "host",
+                    "alias": "host",
+                    "column": "host",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 96,
+            "h": 18,
+            "i": 1
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_2",
+          "type": "stacked",
+          "title": "Upload by LAN host",
+          "description": "Bytes from each LAN address to outside, over time.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "bytes",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp) AS time, source_address AS host, sum(flow_io_bytes) AS bytes FROM \"netflow\" WHERE flow_type = 'netflow_v5' AND source_address LIKE '10.%' AND destination_address NOT LIKE '10.%' GROUP BY time, host ORDER BY time",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "time",
+                    "alias": "time",
+                    "column": "time",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "bytes",
+                    "alias": "bytes",
+                    "column": "bytes",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "host",
+                    "alias": "host",
+                    "column": "host",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 0,
+            "w": 96,
+            "h": 18,
+            "i": 2
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_3",
+          "type": "table",
+          "title": "Top downloaders",
+          "description": "LAN addresses by megabytes received from outside.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT destination_address AS host, round(sum(flow_io_bytes) / 1048576.0, 2) AS mb, count(*) AS flows FROM \"netflow\" WHERE flow_type = 'netflow_v5' AND destination_address LIKE '10.%' AND source_address NOT LIKE '10.%' GROUP BY destination_address ORDER BY mb DESC LIMIT 25",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "host",
+                    "alias": "host",
+                    "column": "host",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "mb",
+                    "alias": "mb",
+                    "column": "mb",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "flows",
+                    "alias": "flows",
+                    "column": "flows",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 18,
+            "w": 96,
+            "h": 20,
+            "i": 3
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_4",
+          "type": "table",
+          "title": "Top uploaders",
+          "description": "LAN addresses by megabytes sent to outside.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT source_address AS host, round(sum(flow_io_bytes) / 1048576.0, 2) AS mb, count(*) AS flows FROM \"netflow\" WHERE flow_type = 'netflow_v5' AND source_address LIKE '10.%' AND destination_address NOT LIKE '10.%' GROUP BY source_address ORDER BY mb DESC LIMIT 25",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "host",
+                    "alias": "host",
+                    "column": "host",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "mb",
+                    "alias": "mb",
+                    "column": "mb",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "flows",
+                    "alias": "flows",
+                    "column": "flows",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 18,
+            "w": 96,
+            "h": 20,
+            "i": 4
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_5",
+          "type": "table",
+          "title": "Top conversations",
+          "description": "Largest flows between two addresses, either direction. Port is the destination port.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT source_address AS source, destination_address AS destination, destination_port AS port, network_transport AS protocol, round(sum(flow_io_bytes) / 1048576.0, 2) AS mb, count(*) AS flows FROM \"netflow\" WHERE flow_type = 'netflow_v5' GROUP BY source_address, destination_address, destination_port, network_transport ORDER BY mb DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "source",
+                    "alias": "source",
+                    "column": "source",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "destination",
+                    "alias": "destination",
+                    "column": "destination",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "port",
+                    "alias": "port",
+                    "column": "port",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "protocol",
+                    "alias": "protocol",
+                    "column": "protocol",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "mb",
+                    "alias": "mb",
+                    "column": "mb",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "flows",
+                    "alias": "flows",
+                    "column": "flows",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 38,
+            "w": 120,
+            "h": 22,
+            "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_6",
+          "type": "table",
+          "title": "Where downloads come from",
+          "description": "Outside addresses by megabytes sent into the LAN.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT source_address AS remote, round(sum(flow_io_bytes) / 1048576.0, 2) AS mb, count(*) AS flows FROM \"netflow\" WHERE flow_type = 'netflow_v5' AND destination_address LIKE '10.%' AND source_address NOT LIKE '10.%' GROUP BY source_address ORDER BY mb DESC LIMIT 25",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "remote",
+                    "alias": "remote",
+                    "column": "remote",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "mb",
+                    "alias": "mb",
+                    "column": "mb",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "flows",
+                    "alias": "flows",
+                    "column": "flows",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 120,
+            "y": 38,
+            "w": 72,
+            "h": 22,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_7",
+          "type": "stacked",
+          "title": "Traffic by protocol",
+          "description": "All flows seen on LAN, bytes over time.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "bytes",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp) AS time, network_transport AS protocol, sum(flow_io_bytes) AS bytes FROM \"netflow\" WHERE flow_type = 'netflow_v5' GROUP BY time, protocol ORDER BY time",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "netflow",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "time",
+                    "alias": "time",
+                    "column": "time",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "bytes",
+                    "alias": "bytes",
+                    "column": "bytes",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "protocol",
+                    "alias": "protocol",
+                    "column": "protocol",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 60,
+            "w": 192,
+            "h": 16,
+            "i": 7
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "list": [],
+    "showDynamicFilters": true
+  },
+  "defaultDatetimeDuration": {
+    "type": "relative",
+    "relativeTimePeriod": "6h"
+  }
+}
