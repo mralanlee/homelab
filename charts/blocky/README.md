@@ -59,7 +59,7 @@ works, debug at leisure.
 - **Pause blocking** (in-cluster API, no login, not exposed on the LAN):
   `kubectl -n blocky exec deploy/blocky -- /app/blocky blocking disable --duration 10m`
   (one replica only: run it per pod, or scale to 1 while testing)
-- **Test:** `dig @10.22.6.54 doubleclick.net` answers `0.0.0.0`;
+- **Test:** `dig @10.22.6.54 googlesyndication.com` answers `0.0.0.0`;
   `dig @10.22.6.54 openobserve.k8s.shimmerlabs.xyz` answers the gateway address.
 
 ## Deploy
