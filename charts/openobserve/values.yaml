@@ -41,6 +41,12 @@ openobserve-standalone:
     additionalLabels:
       release: kube-prometheus-stack
 
+  # Merged into the subchart's podSecurityContext. Without it the kubelet
+  # re-owns every file on the data volume at each pod start: minutes of
+  # ContainerCreating with no ingest.
+  podSecurityContext:
+    fsGroupChangePolicy: OnRootMismatch
+
   resources:
     requests:
       cpu: 100m
