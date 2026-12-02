@@ -137,13 +137,18 @@ otel-cluster:
     - secretRef:
         name: otel-collector-openobserve
 
-  # The only listener: syslog from the OPNsense firewall, which is outside the
-  # cluster. Everything else watches the API server and pushes out.
+  # The only listeners: syslog and NetFlow from the OPNsense firewall, which is
+  # outside the cluster. Everything else watches the API server and pushes out.
   ports:
     syslog:
       enabled: true
       containerPort: 5514
       servicePort: 5514
+      protocol: UDP
+    netflow:
+      enabled: true
+      containerPort: 2055
+      servicePort: 2055
       protocol: UDP
     otlp:
       enabled: false
@@ -161,7 +166,8 @@ otel-cluster:
     enabled: true
     type: LoadBalancer
     annotations:
-      # OPNsense: System > Settings > Logging > Remote sends to this address.
+      # OPNsense sends here: System > Settings > Logging > Remote (5514) and
+      # Reporting > NetFlow (2055).
       io.cilium/lb-ipam-ips: "10.22.6.12"
 
   # alternateConfig for the same reason as the agent: drop upstream defaults.
@@ -170,6 +176,12 @@ otel-cluster:
       health_check:
         endpoint: ${env:MY_POD_IP}:13133
     receivers:
+      # OPNsense NetFlow v9: one record per flow, with addresses, ports, bytes
+      # and packets. This is where bytes per host come from; the firewall log
+      # below only counts connections.
+      netflow:
+        scheme: netflow
+        port: 2055
       # OPNsense firewall log (application "filter (filterlog)", RFC5424, UDP).
       # The syslog fields land in attributes; the two parsers then split the
       # filterlog CSV in `message`, whose columns differ for IPv4 and IPv6.
@@ -208,6 +220,11 @@ otel-cluster:
         headers:
           Authorization: ${env:OPENOBSERVE_AUTH}
           stream-name: opnsense
+      otlp_http/openobserve-netflow:
+        endpoint: http://openobserve.openobserve:5080/api/default
+        headers:
+          Authorization: ${env:OPENOBSERVE_AUTH}
+          stream-name: netflow
     service:
       extensions:
         - health_check
@@ -233,6 +250,14 @@ otel-cluster:
             - batch
           exporters:
             - otlp_http/openobserve-opnsense
+        logs/netflow:
+          receivers:
+            - netflow
+          processors:
+            - memory_limiter
+            - batch
+          exporters:
+            - otlp_http/openobserve-netflow
 
   resources:
     requests:
