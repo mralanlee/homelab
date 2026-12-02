@@ -42,7 +42,15 @@ OPNsense (System → Settings → Logging → Remote) sends application
 Service `otel-collector-cluster`. Each record in stream `opnsense` keeps the
 syslog fields (`hostname`, `appname`, `message`, …) and gets `iface`, `action`,
 `dir`, `reason`, `ip_version`, `proto`, `src_ip`, `dst_ip`, `src_port` and
-`dst_port` from the filterlog CSV. No byte counts: that needs NetFlow.
+`dst_port` from the filterlog CSV. No byte counts: those come from NetFlow.
+
+## OPNsense NetFlow
+
+OPNsense (Reporting → NetFlow) sends NetFlow v9 over UDP to `10.22.6.12:2055`,
+the same Service. One record per flow in stream `netflow`: `source_address`,
+`destination_address`, ports, `network_transport`, `flow_io_bytes`,
+`flow_io_packets`, … Listen on LAN, with WAN as the WAN interface, so each
+flow is counted once and LAN hosts keep their own address.
 
 ## Exclusions
 
