@@ -1,0 +1,567 @@
+{
+  "version": 8,
+  "dashboardId": "",
+  "title": "DNS: Blocky",
+  "role": "",
+  "owner": "",
+  "description": "What the network asks DNS for and what gets blocked: Blocky query log from the pods in namespace blocky, stream k8s. Only the Kubernetes instance (10.22.6.54): the LXC instance (10.22.1.54) does not ship its log yet.\n\nManaged by GitOps: homelab charts/openobserve/files/provision. Edits here are overwritten.",
+  "tabs": [
+    {
+      "tabId": "default",
+      "name": "Default",
+      "panels": [
+        {
+          "id": "Panel_1",
+          "type": "stacked",
+          "title": "Queries by result",
+          "description": "Every DNS query, by what Blocky did with it: BLOCKED, RESOLVED (asked Unbound), CACHED and others.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp) AS time, spath(body, 'response_type') AS result, count(*) AS queries FROM \"k8s\" WHERE k8s_namespace_name = 'blocky' AND str_match(body, 'queryLog') GROUP BY time, result ORDER BY time",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "k8s",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "time",
+                    "alias": "time",
+                    "column": "time",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "queries",
+                    "alias": "queries",
+                    "column": "queries",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "result",
+                    "alias": "result",
+                    "column": "result",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 96,
+            "h": 18,
+            "i": 1
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_2",
+          "type": "stacked",
+          "title": "Queries by client",
+          "description": "Which devices ask the most, over time.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp) AS time, spath(body, 'client_names') AS client, count(*) AS queries FROM \"k8s\" WHERE k8s_namespace_name = 'blocky' AND str_match(body, 'queryLog') GROUP BY time, client ORDER BY time",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "k8s",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "time",
+                    "alias": "time",
+                    "column": "time",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "queries",
+                    "alias": "queries",
+                    "column": "queries",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "client",
+                    "alias": "client",
+                    "column": "client",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 0,
+            "w": 96,
+            "h": 18,
+            "i": 2
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_3",
+          "type": "table",
+          "title": "Top clients",
+          "description": "Queries per device, and how many were blocked.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT spath(body, 'client_names') AS client, count(*) AS queries, sum(CASE WHEN spath(body, 'response_type') = 'BLOCKED' THEN 1 ELSE 0 END) AS blocked, round(sum(CASE WHEN spath(body, 'response_type') = 'BLOCKED' THEN 1 ELSE 0 END) * 100.0 / count(*), 1) AS blocked_pct FROM \"k8s\" WHERE k8s_namespace_name = 'blocky' AND str_match(body, 'queryLog') GROUP BY client ORDER BY queries DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "k8s",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "client",
+                    "alias": "client",
+                    "column": "client",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "queries",
+                    "alias": "queries",
+                    "column": "queries",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "blocked",
+                    "alias": "blocked",
+                    "column": "blocked",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "blocked_pct",
+                    "alias": "blocked_pct",
+                    "column": "blocked_pct",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 18,
+            "w": 72,
+            "h": 20,
+            "i": 3
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_4",
+          "type": "table",
+          "title": "Top blocked names",
+          "description": "Names answered with 0.0.0.0. A name that breaks something goes into allowlists in charts/blocky/values.yaml.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT spath(body, 'question_name') AS name, count(*) AS queries, count(DISTINCT spath(body, 'client_ip')) AS clients FROM \"k8s\" WHERE k8s_namespace_name = 'blocky' AND str_match(body, 'queryLog') AND spath(body, 'response_type') = 'BLOCKED' GROUP BY name ORDER BY queries DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "k8s",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "name",
+                    "alias": "name",
+                    "column": "name",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "queries",
+                    "alias": "queries",
+                    "column": "queries",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "clients",
+                    "alias": "clients",
+                    "column": "clients",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 72,
+            "y": 18,
+            "w": 60,
+            "h": 20,
+            "i": 4
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_5",
+          "type": "table",
+          "title": "Top allowed names",
+          "description": "Most asked names that were not blocked.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT spath(body, 'question_name') AS name, count(*) AS queries, count(DISTINCT spath(body, 'client_ip')) AS clients FROM \"k8s\" WHERE k8s_namespace_name = 'blocky' AND str_match(body, 'queryLog') AND spath(body, 'response_type') <> 'BLOCKED' GROUP BY name ORDER BY queries DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "k8s",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "name",
+                    "alias": "name",
+                    "column": "name",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "queries",
+                    "alias": "queries",
+                    "column": "queries",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "clients",
+                    "alias": "clients",
+                    "column": "clients",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 132,
+            "y": 18,
+            "w": 60,
+            "h": 20,
+            "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_6",
+          "type": "table",
+          "title": "Blocked, by client and name",
+          "description": "Which device asked for which blocked name. Start here when something on one device stops working.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "legends_type": "table",
+            "unit": "short",
+            "decimals": 0.0,
+            "line_thickness": 1.5,
+            "top_results": 20.0,
+            "top_results_others": false,
+            "axis_border_show": false,
+            "show_symbol": false,
+            "line_interpolation": "smooth",
+            "base_map": null,
+            "map_view": null,
+            "drilldown": [],
+            "mark_line": [],
+            "override_config": [],
+            "connect_nulls": false,
+            "no_value_replacement": "",
+            "wrap_table_cells": true,
+            "color": {
+              "mode": "palette-classic-by-series",
+              "fixedColor": [],
+              "seriesBy": "last"
+            },
+            "show_gridlines": true
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT spath(body, 'client_names') AS client, spath(body, 'question_name') AS name, count(*) AS queries FROM \"k8s\" WHERE k8s_namespace_name = 'blocky' AND str_match(body, 'queryLog') AND spath(body, 'response_type') = 'BLOCKED' GROUP BY client, name ORDER BY queries DESC LIMIT 100",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "k8s",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "client",
+                    "alias": "client",
+                    "column": "client",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "name",
+                    "alias": "name",
+                    "column": "name",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "queries",
+                    "alias": "queries",
+                    "column": "queries",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 38,
+            "w": 192,
+            "h": 22,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": ""
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "list": [],
+    "showDynamicFilters": true
+  },
+  "defaultDatetimeDuration": {
+    "type": "relative",
+    "relativeTimePeriod": "6h"
+  }
+}
