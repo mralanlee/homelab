@@ -46,7 +46,15 @@
               "fixedColor": [],
               "seriesBy": "last"
             },
-            "show_gridlines": true
+            "show_gridlines": true,
+            "map_symbol_style": {
+              "size": "by Value",
+              "size_by_value": {
+                "min": 3,
+                "max": 30
+              },
+              "size_fixed": 3
+            }
           },
           "queryType": "sql",
           "queries": [
@@ -89,7 +97,9 @@
                 }
               },
               "config": {
-                "promql_legend": ""
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1
               }
             }
           ],
