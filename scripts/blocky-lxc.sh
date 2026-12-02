@@ -37,9 +37,12 @@ remote() {
       echo "container $ctid already exists: use update, or destroy it first" >&2; exit 1
     fi
     pveam update >/dev/null
-    tmpl=$(pveam available --section system | awk '/debian-1[23]-standard/ {print $2}' | sort -V | tail -1)
+    # The list also holds other architectures: take the node's own.
+    tmpl=$(pveam available --section system | awk -v a="_$(dpkg --print-architecture)." \
+      '/debian-1[23]-standard/ && index($2, a) {print $2}' | sort -V | tail -1)
+    [ -n "$tmpl" ] || { echo "no Debian template for this node" >&2; exit 1; }
     pveam list local | grep -q "$tmpl" || pveam download local "$tmpl"
-    pct create "$ctid" "local:vztmpl/$tmpl" --hostname blocky --unprivileged 1 \
+    pct create "$ctid" "local:vztmpl/$tmpl" --hostname blocky --unprivileged 1 --features nesting=1 \
       --cores 1 --memory 256 --swap 0 --rootfs "$storage:2" \
       --net0 "name=eth0,bridge=$bridge,ip=$ip,gw=$gw" \
       --nameserver "$gw" --onboot 1 --start 1
