@@ -13,6 +13,11 @@ previewTunnel:
   tunnelId: "ff3551dd-95a0-48ac-a2c1-3ea48a7519de"
   # Ordered ingress rules; a http_status:404 catch-all is always appended.
   ingress:
+    # Not a preview: llama.cpp on the GX10 (outside the cluster) for off-site
+    # friends. Rides this tunnel because its rules live in git. llama-server's
+    # API key is the only auth; needs a proxied CNAME llm -> <tunnelId>.cfargotunnel.com.
+    - hostname: "llm.shimmerlabs.xyz"
+      service: http://10.22.4.1:8080
     - hostname: "*.glyphix.ai"
       service: http://cilium-gateway-preview.gateway.svc.cluster.local:80
   # Secret holding the tunnel credentials file (key: credentials.json).
